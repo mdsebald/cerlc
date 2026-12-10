@@ -110,12 +110,17 @@ invalid_config_shape_test() ->
     [42, {}, {8, 1, 0, 0}, {8, 1, 0, 0, false, extra},
      {8, 1, 0, 0, 0}, {8, 1, 0, 0, undefined}]).
 
-% Test passing binary data into CRC calculation
-crc8_sensirion_bin_test() -> crc_test_common(crc8_sensirion, 16#92, <<16#BE, 16#EF>>).
+invalid_predefined_config_test() ->
+  ?assertError(badarg, cerlc:init(invalid_predefined_config)).
 
+invalid_data_test() ->
+  GoodConfig = cerlc:init(crc8),
+  BadData = 123,
+  ?assertError(badarg, cerlc:calc_crc(BadData, GoodConfig)).
 
 crc_test_common(CrcConfig, ExpectedCrc) ->
-  crc_test_common(CrcConfig, ExpectedCrc, "123456789").
+  crc_test_common(CrcConfig, ExpectedCrc, "123456789"),
+  crc_test_common(CrcConfig, ExpectedCrc, <<16#31, 16#32, 16#33, 16#34, 16#35, 16#36, 16#37, 16#38, 16#39>>).
 
 crc_test_common(CrcConfig, ExpectedCrc, TestData) ->
   CrcDefn = cerlc:init(CrcConfig),
